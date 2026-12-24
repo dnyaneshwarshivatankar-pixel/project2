@@ -1,0 +1,10 @@
+{% extends "index.html" %}{% block content %}
+<div class="narrow"><h1>{{'Update applicant' if editing else 'Add loan applicant'}}</h1>
+<form method="post"><input type="hidden" name="csrf" value="{{csrf}}">
+<label class="form-label w-100">Applicant name<input class="form-control" name="name" required minlength="2" maxlength="80" value="{{d.name}}"></label>
+{% for key,(label,lo,hi) in fields.items() %}<label class="form-label w-100">{{label}}{% if key in ('income','loan_amount') %} (₹){% endif %}
+<input class="form-control" type="number" name="{{key}}" min="{{lo}}" max="{{hi}}" step="{{1 if key in ('age','credit_score') else 'any'}}" value="{{d[key]}}" required></label>{% endfor %}
+<label class="form-label w-100">Employment status<select class="form-select" name="employment" required><option value="">Choose one</option>
+{% for e in employment_options %}<option {{'selected' if d.employment==e}}>{{e}}</option>{% endfor %}</select></label>
+<button class="btn btn-primary w-100 mt-2">Save and predict</button></form></div>
+{% endblock %}

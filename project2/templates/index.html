@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Loan Approval Prediction System</title>
+    <script>
+      document.documentElement.dataset.bsTheme = matchMedia(
+        "(prefers-color-scheme: dark)",
+      ).matches
+        ? "dark"
+        : "light";
+    </script>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600&family=Source+Serif+4:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Public Sans", sans-serif;
+      }
+      h1,
+      h2,
+      h3,
+      .brand {
+        font-family: "Source Serif 4", serif;
+      }
+      .navbar {
+        background: #0f4c4a;
+      }
+      .btn-primary {
+        --bs-btn-bg: #0f766e;
+        --bs-btn-border-color: #0f766e;
+        --bs-btn-hover-bg: #115e59;
+        --bs-btn-hover-border-color: #115e59;
+      }
+      .panel {
+        border: 1px solid var(--bs-border-color);
+        border-radius: 6px;
+        padding: 1.25rem;
+        height: 100%;
+      }
+      .narrow {
+        max-width: 30rem;
+        margin: auto;
+      }
+      .stamp {
+        display: inline-block;
+        border: 5px double;
+        padding: 0.3rem 1.4rem;
+        transform: rotate(-4deg);
+        font:
+          700 2.2rem "Source Serif 4",
+          serif;
+      }
+      .Approved {
+        color: #15803d;
+      }
+      .Rejected {
+        color: #c2362f;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg" data-bs-theme="dark">
+      <div class="container">
+        <a class="navbar-brand brand" href="{{url_for('index')}}"
+          >Loan Approval Prediction</a
+        >
+        <button
+          class="navbar-toggler"
+          data-bs-toggle="collapse"
+          data-bs-target="#nav"
+          aria-label="Menu"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="nav">
+          <div class="navbar-nav ms-auto">
+            {% for ep,label in ([('dashboard','Dashboard'),('add_loan','Add
+            applicant'),('view_loans','Applicants'),('chatbot','Chatbot')] if
+            session.uid else [('login','Log in'),('register','Register')]) %}
+            <a class="nav-link" href="{{url_for(ep)}}">{{label}}</a>{% endfor %}
+            <a class="nav-link" href="{{url_for('about')}}">About us</a>
+            {% if session.uid %}
+            <form method="post" action="{{url_for('logout')}}">
+              <input type="hidden" name="csrf" value="{{csrf}}" /><button
+                class="nav-link"
+              >
+                Log out
+              </button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </nav>
+    <main class="container py-4">
+      {% for cat,msg in get_flashed_messages(with_categories=true) %}
+      <div class="alert alert-{{cat}}">{{msg}}</div>
+      {% endfor %} {% block content %} {% if error %}
+      <h1>Error {{error.code}}</h1>
+      <p>{{error.description}}</p>
+      <a href="{{url_for('index')}}">Go to home</a> {% else %}
+      <div class="py-5 col-lg-8">
+        <h1 class="display-4">Check a loan application before you file it</h1>
+        <p class="lead">
+          Enter an applicant's income, age, credit score, loan amount and job
+          status. A decision tree estimates whether the loan is likely to be
+          approved.
+        </p>
+        <a
+          class="btn btn-primary btn-lg"
+          href="{{url_for('add_loan' if session.uid else 'register')}}"
+          >{{'Add applicant' if session.uid else 'Create account'}}</a
+        >
+      </div>
+      {% endif %} {% endblock %}
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

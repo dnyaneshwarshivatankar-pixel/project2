@@ -1,0 +1,62 @@
+{% extends "index.html" %}{% block content %}
+<h1>Dashboard</h1>
+<p>Welcome, {{session.username}}.</p>
+<div class="row g-3 mb-4">
+  {% for label,val in [('Total applicants',s.total),('Approved
+  loans',s.approved),('Rejected loans',s.rejected),('Approval
+  rate',s.rate~'%'),('Average credit score',s.credit)] %}
+  <div class="col-6 col-lg">
+    <div class="panel">
+      {{label}}
+      <h2>{{val}}</h2>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% if s.total %}
+<div class="row g-3">
+  <div class="col-md-4"><canvas id="pie"></canvas></div>
+  <div class="col-md-8"><canvas id="bar"></canvas></div>
+</div>
+{% else %}
+<p>
+  No predictions yet.
+  <a href="{{url_for('add_loan')}}">Add your first applicant</a> to see charts.
+</p>
+{% endif %}
+<h2 class="mt-4">Model performance</h2>
+<p>Test accuracy: <strong>{{m.accuracy}}%</strong> (synthetic data)</p>
+<table class="table table-bordered text-center w-auto">
+  <tr>
+    <th></th>
+    <th>Predicted rejected</th>
+    <th>Predicted approved</th>
+  </tr>
+  <tr>
+    <th>Actual rejected</th>
+    <td>{{m.cm[0][0]}}</td>
+    <td>{{m.cm[0][1]}}</td>
+  </tr>
+  <tr>
+    <th>Actual approved</th>
+    <td>{{m.cm[1][0]}}</td>
+    <td>{{m.cm[1][1]}}</td>
+  </tr>
+</table>
+<h2>Decision tree</h2>
+<p>Top three levels. Employment: 0 unemployed, 1 self-employed, 2 salaried.</p>
+<div class="overflow-auto">
+  <img
+    src="data:image/png;base64,{{m.tree}}"
+    alt="Decision tree"
+    style="min-width: 1100px; width: 100%; background: #fff"
+  />
+</div>
+{% endblock %} {% block scripts %}{% if s.total %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  const c=['#15803d','#c2362f'];
+  new Chart(pie,{type:'doughnut',data:{labels:['Approved','Rejected'],datasets:[{data:{{[s.approved,s.rejected]|tojson}},backgroundColor:c}]}});
+  new Chart(bar,{type:'bar',data:{labels:{{employment_options|tojson}},datasets:[{label:'Approved',data:{{by_job.Approved|tojson}},backgroundColor:c[0]},{label:'Rejected',data:{{by_job.Rejected|tojson}},backgroundColor:c[1]}]},options:{scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+</script>
+{% endif %}{% endblock %}

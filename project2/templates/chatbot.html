@@ -1,0 +1,39 @@
+{% extends "index.html" %}{% block content %}
+<div class="col-lg-8 mx-auto">
+  <h1>Loan assistant</h1>
+  <div
+    id="log"
+    class="panel overflow-auto mb-2"
+    style="height: 22rem"
+    aria-live="polite"
+  >
+    <p>Hello! Ask me about loans, credit scores or this app.</p>
+  </div>
+  <div class="mb-2">
+    {% for q in ['How do I add an application?','What is a credit score?','How
+    does prediction work?'] %}<button
+      class="btn btn-sm btn-outline-secondary me-1 mb-1 quick"
+    >
+      {{q}}</button
+    >{% endfor %}
+  </div>
+  <form id="chat" class="input-group">
+    <input
+      id="msg"
+      class="form-control"
+      maxlength="300"
+      required
+      aria-label="Your question"
+      placeholder="Type your question"
+    /><button class="btn btn-primary">Send</button>
+  </form>
+</div>
+{% endblock %} {% block scripts %}
+<script>
+  function add(who,text){const p=document.createElement('p');p.textContent=who+': '+text;log.append(p);log.scrollTop=log.scrollHeight}
+  async function send(t){add('You',t);try{const r=await fetch('/chatbot',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF':{{csrf|tojson}}},body:JSON.stringify({message:t})});
+  if(!r.ok)throw 0;add('Assistant',(await r.json()).reply)}catch{add('Assistant','I could not answer. Reload the page and try again.')}}
+  chat.onsubmit=e=>{e.preventDefault();const t=msg.value.trim();msg.value='';if(t)send(t)};
+  document.querySelectorAll('.quick').forEach(b=>b.onclick=()=>send(b.textContent));
+</script>
+{% endblock %}

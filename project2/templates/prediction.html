@@ -1,0 +1,40 @@
+{% extends "index.html" %}{% block content %} {% if a %}
+<h1>Prediction for {{a.name}}</h1>
+<div class="stamp {{a.status}} my-3">Loan {{a.status}}</div>
+<p>
+  Tree confidence: {{a.confidence}}%. Income ₹{{'{:,.0f}'.format(a.income)}},
+  loan ₹{{'{:,.0f}'.format(a.loan_amount)}}, credit score {{a.credit_score}},
+  age {{a.age}}, {{a.employment}}.
+</p>
+<a class="btn btn-primary" href="{{url_for('add_loan',aid=a.id)}}"
+  >Edit and predict again</a
+>{% endif %}
+<h2 class="mt-4">Model performance</h2>
+<p>Test accuracy: <strong>{{m.accuracy}}%</strong> (synthetic data)</p>
+<table class="table table-bordered text-center w-auto">
+  <tr>
+    <th></th>
+    <th>Predicted rejected</th>
+    <th>Predicted approved</th>
+  </tr>
+  <tr>
+    <th>Actual rejected</th>
+    <td>{{m.cm[0][0]}}</td>
+    <td>{{m.cm[0][1]}}</td>
+  </tr>
+  <tr>
+    <th>Actual approved</th>
+    <td>{{m.cm[1][0]}}</td>
+    <td>{{m.cm[1][1]}}</td>
+  </tr>
+</table>
+<h2>Decision tree</h2>
+<p>Top three levels. Employment: 0 unemployed, 1 self-employed, 2 salaried.</p>
+<div class="overflow-auto">
+  <img
+    src="data:image/png;base64,{{m.tree}}"
+    alt="Decision tree"
+    style="min-width: 1100px; width: 100%; background: #fff"
+  />
+</div>
+{% endblock %}
